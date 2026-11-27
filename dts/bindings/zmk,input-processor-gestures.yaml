@@ -57,16 +57,20 @@ properties:
       A lower value reduces accicental activation during normal usage, but requires better targeting
       to activate.
       The default value is a good compromise that works for me.
-  circular-scroll-width:
+  touchpad-width:
     type: int
     default: 1024
     description: |
-      Width of the touchpad.
-  circular-scroll-height:
+      Width of the touchpad, in the same raw units the touch sensor reports (its
+      active-range-x-max). Shared by circular-scroll, right-side-vertical-scroll and
+      upper-zone-right-click for zone math.
+  touchpad-height:
     type: int
     default: 1024
     description: |
-      Height of the touchpad.
+      Height of the touchpad, in the same raw units the touch sensor reports (its
+      active-range-y-max). Shared by circular-scroll, right-side-vertical-scroll and
+      upper-zone-right-click for zone math.
     
   right-side-vertical-scroll:
     type: boolean
@@ -95,6 +99,25 @@ properties:
       A lower value reduces accicental activation during normal usage, but requires better targeting
       to activate.
       The default value is a good compromise that works for me.
+
+  upper-zone-right-click:
+    type: boolean
+    description: |
+      A double-tap that starts within the upper upper-zone-percent of the touchpad and in the
+      right half sends a right mouse click instead of a left click. A single tap anywhere, or a
+      double-tap outside that zone, still sends a left click.
+  upper-zone-percent:
+    type: int
+    default: 20
+    description: |
+      Height of the top part of the touchpad, as a percentage, that counts as the upper zone
+      for upper-zone-right-click.
+  double-tap-window-ms:
+    type: int
+    default: 300
+    description: |
+      Maximum time between two taps for the second one to count as a double-tap for
+      upper-zone-right-click.
 
   wait-for-new-position-ms:
     type: int

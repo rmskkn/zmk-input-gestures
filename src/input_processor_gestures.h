@@ -31,14 +31,15 @@ typedef int (handle_touch_end_t)(const struct device *dev);
 
 struct gesture_data {
     const struct device *dev;
-    
+
     // I would prefer these to be pointers, but then dereferencing
     // the embedded k_work_delayable in there doesn't work:
-    // &gesture_data->touch_detection.touch_end_timeout_work crashes 
+    // &gesture_data->touch_detection.touch_end_timeout_work crashes
     // the firmware :/
     struct touch_detection_data touch_detection;
     struct tap_detection_data tap_detection;
     struct circular_scroll_data circular_scroll;
+    struct edge_scroll_data edge_scroll;
     struct inertial_cursor_data inertial_cursor;
 };
 
@@ -46,9 +47,10 @@ struct gesture_config {
     handle_touch_t *handle_touch_start;
     handle_touch_t *handle_touch_continue;
     handle_touch_end_t *handle_touch_end;
-    
+
     struct touch_detection_config touch_detection;
     struct tap_detection_config tap_detection;
     struct circular_scroll_config circular_scroll;
+    struct edge_scroll_config edge_scroll;
     struct inertial_cursor_config inertial_cursor;
 };

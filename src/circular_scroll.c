@@ -112,3 +112,72 @@ int circular_scroll_init(const struct device *dev) {
 
     return 0;
 }
+
+int edge_scroll_handle_start(const struct device *dev, struct gesture_event_t *event) {
+    struct gesture_config *config = (struct gesture_config *)dev->config;
+    struct gesture_data *data = (struct gesture_data *)dev->data;
+
+    if (!config->edge_scroll.enabled || !event->absolute) {
+        return -1;
+    }
+
+    if (event->x >= data->edge_scroll.zone_x_min) {
+        data->edge_scroll.is_tracking = true;
+        data->edge_scroll.previous_y = event->y;
+        LOG_DBG("starting right-side vertical scroll");
+    }
+
+    return 0;
+}
+
+int edge_scroll_handle_touch(const struct device *dev, struct gesture_event_t *event) {
+    struct gesture_config *config = (struct gesture_config *)dev->config;
+    struct gesture_data *data = (struct gesture_data *)dev->data;
+
+    if (!config->edge_scroll.enabled || !data->edge_scroll.is_tracking) {
+        return -1;
+    }
+
+    if (event->absolute) {
+        int16_t delta_y = (int16_t)event->y - (int16_t)data->edge_scroll.previous_y;
+
+        event->raw_event_1->code = 0;
+        event->raw_event_1->type = 0;
+        event->raw_event_1->value = 0;
+
+        event->raw_event_2->code = INPUT_REL_WHEEL;
+        event->raw_event_2->type = INPUT_EV_REL;
+        event->raw_event_2->value = -delta_y;
+
+        data->edge_scroll.previous_y = event->y;
+    }
+
+    return 0;
+}
+
+int edge_scroll_handle_end(const struct device *dev) {
+    struct gesture_data *data = (struct gesture_data *)dev->data;
+
+    data->edge_scroll.is_tracking = false;
+
+    return 0;
+}
+
+int edge_scroll_init(const struct device *dev) {
+    struct gesture_config *config = (struct gesture_config *)dev->config;
+    struct gesture_data *data = (struct gesture_data *)dev->data;
+
+    LOG_DBG("edge_scroll: %s, right_side_vertical_scroll_percent: %d, width: %d",
+        config->edge_scroll.enabled ? "yes" : "no",
+        config->edge_scroll.right_side_vertical_scroll_percent,
+        config->edge_scroll.width);
+
+    if (!config->edge_scroll.enabled) {
+        return -1;
+    }
+
+    data->edge_scroll.zone_x_min = config->edge_scroll.width -
+        (config->edge_scroll.width * config->edge_scroll.right_side_vertical_scroll_percent / 100);
+
+    return 0;
+}

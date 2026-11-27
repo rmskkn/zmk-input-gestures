@@ -23,12 +23,14 @@ static void handle_init(const struct device *dev) {
     touch_detection_init(dev);
     tap_detection_init(dev);
     circular_scroll_init(dev);
+    edge_scroll_init(dev);
     inertial_cursor_init(dev);
 }
 
 static int handle_touch_start(const struct device *dev, struct gesture_event_t *event) {
     LOG_DBG("handle_touch_start");
     circular_scroll_handle_start(dev, event);
+    edge_scroll_handle_start(dev, event);
     tap_detection_handle_start(dev, event);
     inertial_cursor_handle_touch_start(dev, event);
     return 0;
@@ -37,6 +39,7 @@ static int handle_touch_start(const struct device *dev, struct gesture_event_t *
 static int handle_touch(const struct device *dev, struct gesture_event_t *event) {
     LOG_DBG("handle_touch_ongoing");
     circular_scroll_handle_touch(dev, event);
+    edge_scroll_handle_touch(dev, event);
     tap_detection_handle_touch(dev, event);
     inertial_cursor_handle_touch(dev, event);
     return 0;
@@ -45,6 +48,7 @@ static int handle_touch(const struct device *dev, struct gesture_event_t *event)
 static int handle_touch_end(const struct device *dev) {
     LOG_DBG("handle_touch_end");
     circular_scroll_handle_end(dev);
+    edge_scroll_handle_end(dev);
     inertial_cursor_handle_end(dev);
     return 0;
 }
@@ -76,6 +80,9 @@ static const struct zmk_input_processor_driver_api gestures_driver_api = {
         .enabled = DT_INST_PROP(n, tap_detection),                                                          \
         .tap_timout_ms = DT_INST_PROP(n, tap_timout_ms),                                                    \
         .prevent_movement_during_tap = DT_INST_PROP(n, prevent_movement_during_tap),                        \
+        .upper_zone_right_click = DT_INST_PROP(n, upper_zone_right_click),                                  \
+        .upper_zone_percent = DT_INST_PROP(n, upper_zone_percent),                                           \
+        .double_tap_window_ms = DT_INST_PROP(n, double_tap_window_ms),                                       \
     };                                                                                                      \
     static const struct touch_detection_config touch_detection_config_##n = {                               \
         .wait_for_new_position_ms = DT_INST_PROP(n, wait_for_new_position_ms),                              \
@@ -83,8 +90,13 @@ static const struct zmk_input_processor_driver_api gestures_driver_api = {
     static const struct circular_scroll_config circular_scroll_config_##n = {                               \
         .enabled = DT_INST_PROP(n, circular_scroll),                                                        \
         .circular_scroll_rim_percent = DT_INST_PROP(n, circular_scroll_rim_percent),                        \
-        .width = DT_INST_PROP(n, circular_scroll_width),                                                    \
-        .height = DT_INST_PROP(n, circular_scroll_height),                                                  \
+        .width = DT_INST_PROP(n, touchpad_width),                                                            \
+        .height = DT_INST_PROP(n, touchpad_height),                                                         \
+    };                                                                                                      \
+    static const struct edge_scroll_config edge_scroll_config_##n = {                                      \
+        .enabled = DT_INST_PROP(n, right_side_vertical_scroll),                                             \
+        .right_side_vertical_scroll_percent = DT_INST_PROP(n, right_side_vertical_scroll_percent),          \
+        .width = DT_INST_PROP(n, touchpad_width),                                                            \
     };                                                                                                      \
     static const struct inertial_cursor_config inertial_cursor_config_##n = {                               \
         .enabled = DT_INST_PROP(n, inertial_cursor),                                                        \
@@ -98,6 +110,7 @@ static const struct zmk_input_processor_driver_api gestures_driver_api = {
         .tap_detection = tap_detection_config_##n,                                                          \
         .touch_detection = touch_detection_config_##n,                                                      \
         .circular_scroll = circular_scroll_config_##n,                                                      \
+        .edge_scroll = edge_scroll_config_##n,                                                              \
         .inertial_cursor = inertial_cursor_config_##n,                                                      \
     };                                                                                                      \
     DEVICE_DT_INST_DEFINE(n, gestures_init, (struct pm_device *)DEVICE_DT_GET(DT_NODELABEL(glidepoint)), &gesture_data_##n,                    \
