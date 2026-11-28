@@ -90,9 +90,9 @@
 
      LOG_DBG("tap detected - sending button %d press", button);
      zmk_hid_mouse_button_press(button);
-     zmk_endpoints_send_mouse_report();
+     zmk_endpoint_send_mouse_report();
      zmk_hid_mouse_button_release(button);
-     zmk_endpoints_send_mouse_report();
+     zmk_endpoint_send_mouse_report();
  }
  
  int tap_detection_init(const struct device *dev) {
